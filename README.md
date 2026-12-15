@@ -56,16 +56,16 @@ pip install "git+https://github.com/PerryLink/Context-Relevance-Scorer.git"
 
 ```bash
 # Score a single document
-context-relevance-scorer score -q "What is Python?" -d "Python is a programming language"
+context-relevance-scorer -q "What is Python?" -d "Python is a programming language"
 
 # Interactive mode
-context-relevance-scorer score --interactive
+context-relevance-scorer --interactive
 
 # Custom threshold (default 0.5)
-context-relevance-scorer score -q "query" -d "document" --threshold 0.7
+context-relevance-scorer -q "query" -d "document" --threshold 0.7
 
 # Use a different model
-context-relevance-scorer score -q "query" -d "document" --model "cross-encoder/ms-marco-TinyBERT-L-6"
+context-relevance-scorer -q "query" -d "document" --model "cross-encoder/ms-marco-TinyBERT-L-6"
 ```
 
 ### Batch processing
@@ -86,7 +86,7 @@ Create a JSON file `input.json`:
 Then run:
 
 ```bash
-context-relevance-scorer score --batch input.json --threshold 0.6
+context-relevance-scorer --batch input.json --threshold 0.6
 ```
 
 ## Notes
@@ -131,7 +131,7 @@ cd context-relevance-scorer
 pip install -e .
 
 pytest tests/ -v
-python -m context_relevance_scorer score --help
+python -m context_relevance_scorer --help
 ```
 
 ## Contributing

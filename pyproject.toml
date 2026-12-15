@@ -2,7 +2,8 @@
 name = "context-relevance-scorer"
 version = "0.1.0"
 description = "RAG 检索结果相关性打分工具"
-authors = ["Your Name <email@example.com>"]
+authors = ["Chance Dean <novelnexusai@outlook.com>"]
+license = "Apache-2.0"
 readme = "README.md"
 packages = [{include = "context_relevance_scorer", from = "src"}]
 

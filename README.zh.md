@@ -54,16 +54,16 @@ pip install "git+https://github.com/PerryLink/Context-Relevance-Scorer.git"
 
 ```bash
 # 对单个文档打分
-context-relevance-scorer score -q "What is Python?" -d "Python is a programming language"
+context-relevance-scorer -q "What is Python?" -d "Python is a programming language"
 
 # 交互式模式
-context-relevance-scorer score --interactive
+context-relevance-scorer --interactive
 
 # 自定义阈值（默认 0.5）
-context-relevance-scorer score -q "query" -d "document" --threshold 0.7
+context-relevance-scorer -q "query" -d "document" --threshold 0.7
 
 # 使用其他模型
-context-relevance-scorer score -q "query" -d "document" --model "cross-encoder/ms-marco-TinyBERT-L-6"
+context-relevance-scorer -q "query" -d "document" --model "cross-encoder/ms-marco-TinyBERT-L-6"
 ```
 
 ### 批量处理
@@ -84,7 +84,7 @@ context-relevance-scorer score -q "query" -d "document" --model "cross-encoder/m
 然后运行：
 
 ```bash
-context-relevance-scorer score --batch input.json --threshold 0.6
+context-relevance-scorer --batch input.json --threshold 0.6
 ```
 
 ## 注意事项
@@ -129,7 +129,7 @@ cd context-relevance-scorer
 pip install -e .
 
 pytest tests/ -v
-python -m context_relevance_scorer score --help
+python -m context_relevance_scorer --help
 ```
 
 ## 贡献

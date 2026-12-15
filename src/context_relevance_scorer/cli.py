@@ -86,6 +86,8 @@ def score(
         console.print("使用 --help 查看帮助")
         raise typer.Exit(1)
 
+    except typer.Exit:
+        raise
     except Exception as e:
         handle_error(e)
         raise typer.Exit(1)

@@ -1,53 +1,84 @@
-"""核心模块测试"""
+"""核心模块测试（使用假模型，离线运行）"""
+import sys
+import types
+
 import pytest
+
 from context_relevance_scorer.core import RelevanceScorer
 
 
-def test_score_single_high_relevance():
-    """测试高相关性文档"""
-    scorer = RelevanceScorer(threshold=0.5)
-    score = scorer.score_single(
-        "What is Python?",
-        "Python is a high-level programming language"
-    )
-    assert score > 0.7
+class FakeModel:
+    def __init__(self, scores):
+        self.scores = list(scores)
+        self.calls = []
+
+    def predict(self, pairs):
+        self.calls.append(pairs)
+        return self.scores[:len(pairs)]
 
 
-def test_score_single_low_relevance():
-    """测试低相关性文档"""
-    scorer = RelevanceScorer(threshold=0.5)
-    score = scorer.score_single(
-        "What is Python?",
-        "The weather is nice today"
-    )
-    assert score < 0.3
+def test_score_single():
+    model = FakeModel([0.85])
+    scorer = RelevanceScorer(threshold=0.5, model=model)
+
+    score = scorer.score_single("What is Python?", "Python is a language")
+
+    assert score == pytest.approx(0.85)
+    assert model.calls == [[("What is Python?", "Python is a language")]]
 
 
 def test_score_batch():
-    """测试批量打分"""
-    scorer = RelevanceScorer(threshold=0.5)
-    documents = [
-        "Python is a programming language",
-        "The weather is nice",
-        "Python is used for data science"
-    ]
+    model = FakeModel([0.9, 0.2, 0.5])
+    scorer = RelevanceScorer(threshold=0.5, model=model)
+    documents = ["Python is a language", "The weather is nice", "Python data science"]
+
     results = scorer.score_batch("What is Python?", documents)
 
-    assert len(results) == 3
-    assert results[0][2] is True  # 第一个文档应该通过
-    assert results[1][2] is False  # 第二个文档应该不通过
-    assert results[2][2] is True  # 第三个文档应该通过
+    assert results == [
+        ("Python is a language", 0.9, True),
+        ("The weather is nice", 0.2, False),
+        ("Python data science", 0.5, True),
+    ]
+
+
+def test_threshold_is_inclusive():
+    scorer = RelevanceScorer(threshold=0.5, model=FakeModel([0.5]))
+
+    score = scorer.score_single("q", "d")
+
+    assert score == 0.5
+    assert 0.5 >= scorer.threshold
 
 
 def test_filter_documents():
-    """测试文档过滤"""
-    scorer = RelevanceScorer(threshold=0.5)
-    documents = [
-        "Python is a programming language",
-        "The weather is nice",
-        "Python is used for data science"
-    ]
+    model = FakeModel([0.9, 0.2, 0.5])
+    scorer = RelevanceScorer(threshold=0.5, model=model)
+    documents = ["Python is a language", "The weather is nice", "Python data science"]
+
     filtered = scorer.filter_documents("What is Python?", documents)
 
-    assert len(filtered) == 2
-    assert "The weather is nice" not in filtered
+    assert filtered == ["Python is a language", "Python data science"]
+
+
+def test_load_model_is_lazy_and_cached(monkeypatch):
+    created = []
+
+    class FakeCrossEncoder:
+        def __init__(self, name):
+            created.append(name)
+
+        def predict(self, pairs):
+            return [0.1 for _ in pairs]
+
+    fake_module = types.ModuleType("sentence_transformers")
+    fake_module.CrossEncoder = FakeCrossEncoder
+    monkeypatch.setitem(sys.modules, "sentence_transformers", fake_module)
+
+    scorer = RelevanceScorer(model_name="test-model", threshold=0.5)
+    assert scorer._model is None
+
+    scorer.load_model()
+    scorer.load_model()
+
+    assert created == ["test-model"]
+    assert scorer.score_single("q", "d") == pytest.approx(0.1)

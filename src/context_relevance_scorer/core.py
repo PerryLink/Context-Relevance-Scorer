@@ -1,20 +1,27 @@
 """核心打分模块"""
-from typing import List, Tuple, Optional
-from sentence_transformers import CrossEncoder
+from typing import Any, List, Tuple, Optional
 
 
 class RelevanceScorer:
     """相关性打分器"""
 
-    def __init__(self, model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2", threshold: float = 0.5):
+    def __init__(
+        self,
+        model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2",
+        threshold: float = 0.5,
+        model: Any = None,
+    ):
         self.model_name = model_name
         self.threshold = threshold
-        self._model: Optional[CrossEncoder] = None
+        self._model: Optional[Any] = model
 
     def load_model(self):
         """懒加载模型"""
         if self._model is None:
+            from sentence_transformers import CrossEncoder
+
             self._model = CrossEncoder(self.model_name)
+        return self._model
 
     def score_single(self, query: str, document: str) -> float:
         """对单个文档打分"""
